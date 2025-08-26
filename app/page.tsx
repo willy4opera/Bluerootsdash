@@ -19,7 +19,7 @@ import { fetchDashboardData } from "@/services/dashboard";
 export default function Dashboard() {
   const router = useRouter();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const [dateRange, setDateRange] = useState("");
+  const [dateRange, setDateRange] = useState("7d"); // Initialize with default value to prevent empty API calls
   const [selectedCampaign, setSelectedCampaign] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export default function Dashboard() {
 
     async function loadData() {
       try {
-        if (!dateRange) setDateRange("7d");
+        // Use the current dateRange value directly - no need to set it again since we initialize with "7d"
         const data = await fetchDashboardData(dateRange, selectedCampaign);
         
         setDashboardData({

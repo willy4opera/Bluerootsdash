@@ -40,6 +40,22 @@ function KeyMetricsSkeleton() {
   );
 }
 
+function formatPercentage(value: number): string {
+  if (value >= 0) {
+    return `+${value}%`;
+  } else {
+    return `${value}%`; // negative sign already included
+  }
+}
+
+function formatCurrencyChange(value: number): string {
+  if (value >= 0) {
+    return `+$${value.toFixed(2)}`;
+  } else {
+    return `-$${Math.abs(value).toFixed(2)}`;
+  }
+}
+
 export default function KeyMetricsSection({
   metrics,
   loading,
@@ -65,8 +81,8 @@ export default function KeyMetricsSection({
             ${metrics.totalFundsRaised.toLocaleString()}
           </div>
           <p className="text-xs text-muted-foreground">
-            <span className="text-secondary font-medium">
-              +{metrics.totalFundsRaisedIncreaseFromLastMonth}%
+            <span className={`font-medium ${metrics.totalFundsRaisedIncreaseFromLastMonth >= 0 ? 'text-secondary' : 'text-red-500'}`}>
+              {formatPercentage(metrics.totalFundsRaisedIncreaseFromLastMonth)}
             </span>{" "}
             from last month
           </p>
@@ -82,8 +98,8 @@ export default function KeyMetricsSection({
           <TrendingUp className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="font-sans text-2xl font-bold text-secondary">
-            +{metrics.donationGrowthRate}%
+          <div className={`font-sans text-2xl font-bold ${metrics.donationGrowthRate >= 0 ? 'text-secondary' : 'text-red-500'}`}>
+            {formatPercentage(metrics.donationGrowthRate)}
           </div>
           <p className="text-xs text-muted-foreground">
             Month-over-month growth
@@ -104,8 +120,8 @@ export default function KeyMetricsSection({
             ${metrics.averageDonation.toFixed(2)}
           </div>
           <p className="text-xs text-muted-foreground">
-            <span className="text-secondary font-medium">
-              +${metrics.averageDonationIncreaseFromLastMonth.toFixed(2)}
+            <span className={`font-medium ${metrics.averageDonationIncreaseFromLastMonth >= 0 ? 'text-secondary' : 'text-red-500'}`}>
+              {formatCurrencyChange(metrics.averageDonationIncreaseFromLastMonth)}
             </span>{" "}
             from last month
           </p>

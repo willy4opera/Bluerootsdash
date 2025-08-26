@@ -1,6 +1,6 @@
 "use client";
 import type React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,7 @@ export default function LoginForm({ mode }: LoginFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -48,6 +49,20 @@ export default function LoginForm({ mode }: LoginFormProps) {
   
   const router = useRouter();
   const { isLoading: authLoading } = useAuth();
+
+  useEffect(() => {
+    // Check if mobile on mount and resize
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+    };
+  }, []);
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -139,51 +154,51 @@ export default function LoginForm({ mode }: LoginFormProps) {
   // Show loading state while auth is being determined
   if (authLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600 mb-4"></div>
-        <p className="text-sm text-gray-600">Loading...</p>
+      <div className="flex flex-col items-center justify-center py-8 sm:py-12">
+        <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-t-2 border-b-2 border-blue-600 mb-3 sm:mb-4"></div>
+        <p className="text-xs sm:text-sm text-gray-600">Loading...</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-lg mx-auto space-y-6">
-      {/* Logo - Outside the container */}
+    <div className="w-full space-y-4 sm:space-y-6">
+      {/* Logo - Responsive sizing */}
       <div className="text-center">
         <Image
           src="/Bluerootsmain.webp"
           alt="BlueRoots"
-          width={80}
-          height={27}
+          width={isMobile ? 60 : 80}
+          height={isMobile ? 20 : 27}
           className="mx-auto"
           priority
         />
       </div>
 
-      {/* Login Container */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-        {/* Header */}
-        <div className="text-center mb-6">
-          <h1 className="text-xl font-semibold text-gray-900 mb-1">
+      {/* Login Container - Remove nested container since it's already in a card */}
+      <div>
+        {/* Header - Responsive text sizes */}
+        <div className="text-center mb-4 sm:mb-6">
+          <h1 className="text-lg sm:text-xl md:text-2xl font-semibold text-gray-900 mb-1 sm:mb-2">
             Welcome back
           </h1>
-          <p className="text-sm text-gray-600">
+          <p className="text-xs sm:text-sm md:text-base text-gray-600">
             Sign in to access your dashboard
           </p>
         </div>
 
-        <div className="space-y-4">
-          {/* Google Sign In Button */}
+        <div className="space-y-3 sm:space-y-4">
+          {/* Google Sign In Button - Responsive sizing */}
           <Button
             onClick={handleGoogleLogin}
             disabled={googleLoading || isLoading}
-            className="w-full bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 h-11 transition-colors"
+            className="w-full bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 h-10 sm:h-11 md:h-12 transition-colors text-sm sm:text-base"
             type="button"
           >
             {googleLoading ? (
-              <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-3"></div>
+              <div className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-t-2 border-b-2 border-gray-500 mr-2 sm:mr-3"></div>
             ) : (
-              <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -202,64 +217,64 @@ export default function LoginForm({ mode }: LoginFormProps) {
                 />
               </svg>
             )}
-            <span className="font-medium">Continue with Google</span>
+            <span className="font-medium text-xs sm:text-sm md:text-base">Continue with Google</span>
           </Button>
 
-          {/* Divider */}
-          <div className="relative my-6">
+          {/* Divider - Responsive sizing */}
+          <div className="relative my-4 sm:my-6">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-gray-300" />
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
+            <div className="relative flex justify-center text-xs sm:text-sm uppercase">
               <span className="bg-white px-2 text-gray-500 font-medium">Or</span>
             </div>
           </div>
 
-          {/* Login Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-3">
+          {/* Login Form - Responsive input sizes */}
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+            <div className="space-y-2 sm:space-y-3">
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Mail className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-3 w-3 sm:h-4 sm:w-4" />
                 <Input
                   type="email"
                   placeholder="Email address"
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
-                  className="pl-10 h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  className="pl-8 sm:pl-10 h-10 sm:h-11 md:h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-sm sm:text-base"
                   required
                 />
               </div>
 
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Lock className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-3 w-3 sm:h-4 sm:w-4" />
                 <Input
                   type={showPassword ? "text" : "password"}
                   placeholder="Password"
                   value={formData.password}
                   onChange={(e) => handleInputChange("password", e.target.value)}
-                  className="pl-10 pr-10 h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  className="pl-8 sm:pl-10 pr-8 sm:pr-10 h-10 sm:h-11 md:h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-sm sm:text-base"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeOff className="h-3 w-3 sm:h-4 sm:w-4" /> : <Eye className="h-3 w-3 sm:h-4 sm:w-4" />}
                 </button>
               </div>
             </div>
 
-            {/* Options */}
-            <div className="flex items-center justify-between text-sm">
+            {/* Options - Responsive text and spacing */}
+            <div className="flex items-center justify-between text-xs sm:text-sm space-x-2">
               <div className="flex items-center">
                 <Checkbox
                   id="rememberMe"
                   checked={formData.rememberMe}
                   onCheckedChange={(checked) => handleInputChange("rememberMe", !!checked)}
-                  className="h-4 w-4"
+                  className="h-3 w-3 sm:h-4 sm:w-4"
                 />
-                <label htmlFor="rememberMe" className="ml-2 text-gray-700">
+                <label htmlFor="rememberMe" className="ml-1 sm:ml-2 text-gray-700">
                   Remember me
                 </label>
               </div>
@@ -268,20 +283,20 @@ export default function LoginForm({ mode }: LoginFormProps) {
               </a>
             </div>
 
-            {/* Submit Button */}
+            {/* Submit Button - Responsive sizing */}
             <Button
               type="submit"
               disabled={isLoading || googleLoading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium h-11 transition-colors"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium h-10 sm:h-11 md:h-12 transition-colors text-sm sm:text-base"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center">
-                  <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full mr-2" />
+                  <div className="animate-spin h-3 w-3 sm:h-4 sm:w-4 border-2 border-white border-t-transparent rounded-full mr-1 sm:mr-2" />
                   Signing in...
                 </span>
               ) : (
                 <span className="flex items-center justify-center">
-                  <LogIn className="h-4 w-4 mr-2" />
+                  <LogIn className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                   Sign in
                 </span>
               )}
